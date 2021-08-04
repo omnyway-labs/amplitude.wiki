@@ -52,9 +52,9 @@ For now, its best to implement a custom Upsert for your use case.
 * Test if  the connection exists or not in the parent item
 * If the connection item does not already exist
   * Create the connection item using the parent's id as the id of the new connection item
+  * Update the parent item with the id of the new connection item
 * If the connection item does exist
   * Update the connection item
-* Update the parent item connection
 
 ##### In the example below: 
 * Parent item `:visx-event` with an id of `event-id` 
@@ -63,9 +63,9 @@ For now, its best to implement a custom Upsert for your use case.
   * Gets the instance of the `:visx-event` via `gql/get`
     * The `on-get` implements the upsert logic
       * If the visx-event has a stream, do the update
+        * Do not need to do anything to the parent since the connection is already established
       * If the visx-event does not have a stream do a create
-      * Both paths then call the `update-visx-event` with the new stream item
-   * `update-visx-event` updates the `visx-event` parent with the id / data of the stream
+        * Call `update-visx-event` which updates the `visx-event` parent with the id of the stream connection item
 ```
 (defn- update-visx-event [event-id stream]
   (gql/update! :visx-event
@@ -89,8 +89,7 @@ For now, its best to implement a custom Upsert for your use case.
                                       :has-stream-started state}
                               :shape [:id :has-stream-started]
                               :on-update (fn [stream ]
-                                           (log/info ::stream-started-on-update {:stream stream})
-                                           (update-visx-event event-id stream))})
+                                           (log/info ::stream-started-on-update {:stream stream}))})
                     (gql/create!
                      :stream {:input {:id event-id
                                       :has-stream-started state}
